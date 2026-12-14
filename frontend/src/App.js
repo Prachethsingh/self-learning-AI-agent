@@ -273,13 +273,13 @@ function App() {
 
         <div className="grid">
           <LearningProgress learningStats={learningStats} />
-          <MemoryViewer memoryStats={memoryStats} />
           <TaskQueue
             tasks={state.tasks}
             onAddTask={handleAddTask}
             onRunQueue={handleRunQueue}
             queueRunning={queueRunning}
           />
+          <MemoryViewer memoryStats={memoryStats} />
           <AgentDashboard agentStatus={status} modelLabel={modelLabel} />
         </div>
       </main>
