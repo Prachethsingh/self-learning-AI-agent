@@ -25,7 +25,7 @@
 
 <div align="center">
   <img src="docs/images/dashboard-overview.png" alt="Self-Learning AI Agent Dashboard" width="100%" />
-  <p><em>Real-Time Cyber-Glassmorphic Control Center: Autonomous Prompt Runner, Subsystem Telemetry, Pipeline Queue, and Live Memory Gauges</em></p>
+  <p><em>The live demo: give it a task, watch it plan, run, score itself, and remember what worked.</em></p>
 </div>
 
 Unlike standard static chatbot wrappers, the **Self-Learning AI Agent** implements a closed-loop cognitive feedback system. Whenever given a task, it:
@@ -33,15 +33,6 @@ Unlike standard static chatbot wrappers, the **Self-Learning AI Agent** implemen
 2. **Executes Real-World Tools**: Accesses the local filesystem, Git repositories, sandboxed Python interpreters, databases, and web search engines.
 3. **Self-Evaluates & Reflects**: Quantifies completeness, accuracy, and efficiency using automated rubrics.
 4. **Learns & Adapts**: Derives behavioral strategies from successful and failed outcomes, caching insights to permanently improve future performance.
-
----
-
-## 📸 Self-Evolution & Continuous Learning
-
-<div align="center">
-  <img src="docs/images/learning-metrics.png" alt="Continuous Self-Improvement Engine" width="60%" />
-  <p><em>Self-Improvement Telemetry: Real-time tracking of success rates, acquired strategies, and historical experience vectors</em></p>
-</div>
 
 ---
 
@@ -64,10 +55,10 @@ Unlike standard static chatbot wrappers, the **Self-Learning AI Agent** implemen
   - **Ollama / Local**: 100% offline, zero-key private execution.
   - **Autonomous Heuristic Fallback**: Runs completely free using internal heuristic reasoning if no cloud API key is configured.
   - **OpenAI & Anthropic**: Native support for `gpt-4o`, `gpt-4-turbo`, and `claude-3-5-sonnet`.
-- 📊 **Next-Gen Cyber-Glassmorphic UI**:
-  - Direct **Agent Command Center** for executing prompts with pre-baked suggestions.
+- 📊 **Plain, readable UI** (cream paper, ink borders, no gradients):
+  - *Give it a task* panel with starter prompts, *What it remembers*, and *How it's doing*.
   - Task Queue with inline priority queuing modal (`High`, `Medium`, `Low`).
-  - Live system telemetry with dual WebSocket & sync polling fallback.
+  - The hosted demo runs the planner → executor → evaluator → learner loop in your browser (memory in localStorage, optional bring-your-own LLM key); the FastAPI backend in this repo is for local/Docker runs.
   - On-the-fly AI model configuration modal (switch keys or models without restarting).
 - 📦 **Zero-Docker Standalone Fallback**: Automatically defaults to SQLite (`sqlite:///./self_learning_agent.db`) and in-memory Qdrant if external database containers are offline.
 
@@ -77,11 +68,11 @@ Unlike standard static chatbot wrappers, the **Self-Learning AI Agent** implemen
 
 ```mermaid
 flowchart TB
-    subgraph UI ["Frontend Control Center (React 18)"]
-        UI_CMD["Agent Command Center"]
+    subgraph UI ["Frontend (React 18)"]
+        UI_CMD["Give it a task"]
         UI_Q["Task Queue & Pipeline"]
         UI_MEM["Memory Visualizers"]
-        UI_STAT["Learning Evolution Graph"]
+        UI_STAT["How it's doing"]
     end
 
     subgraph API ["FastAPI Service Layer (:8000)"]
@@ -173,7 +164,7 @@ The system can operate with zero external API keys out-of-the-box, or connect to
 4. Paste your key and click **Save & Activate**—the live agent re-initializes immediately without server restarts!
 
 ### Method B: Configure via `.env`
-Edit the local [`.env`](file:///c:/Users/pachu/Downloads/self-learning-agent/.env) file:
+Create a local `.env` file in the project root:
 
 #### 🚀 Groq Cloud (Free & Ultra-Fast < 2s)
 Get a free key in 30 seconds with no credit card at [console.groq.com/keys](https://console.groq.com/keys):
@@ -256,13 +247,13 @@ self-learning-agent/
 ├── database/                # Relational models & SQLAlchemy schemas
 ├── docs/                    # Architectural diagrams & screenshots
 │   └── images/              # High-res dashboard visual assets
-├── frontend/                # React 18 Cyber-Glassmorphic Dashboard
+├── frontend/                # React 18 dashboard
 │   ├── public/              # Static HTML & Google Fonts integration
 │   └── src/
-│       ├── components/      # UI panels (Command Center, Queue, Memory, Learning)
+│       ├── components/      # UI panels (task, queue, memory, learning)
 │       ├── hooks/           # useWebSocket live syncing hook
 │       ├── App.js           # Core layout, state & LLM settings modal
-│       └── App.css          # Cyber-dark design system & glassmorphism
+│       └── App.css          # Warm flat design: cream paper, sage, terracotta
 ├── memory/                  # Multi-tiered storage engines
 │   ├── short_term.py        # RAM ring buffer
 │   ├── long_term.py         # SQLite / PostgreSQL persistence
