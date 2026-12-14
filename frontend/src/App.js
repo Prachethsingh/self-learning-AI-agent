@@ -85,6 +85,13 @@ function App() {
   const [queueRunning, setQueueRunning] = useState(false);
   const [result, setResult] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [settingsPreset, setSettingsPreset] = useState(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+
+  const openSettings = (preset) => {
+    setSettingsPreset(preset || null);
+    setShowSettings(true);
+  };
 
   const state = stateRef.current;
   const status = useMemo(() => getStatus(state), [state, result, queueRunning]);
@@ -164,7 +171,7 @@ function App() {
           </div>
         </div>
         <div className="topbar-actions">
-          <button className="btn btn-ghost" onClick={() => setShowSettings(true)}>
+          <button className="btn btn-ghost" onClick={() => openSettings()}>
             Model: {modelLabel}
           </button>
           <button className="btn btn-ghost btn-danger-ghost" onClick={handleReset}>
@@ -173,9 +180,31 @@ function App() {
         </div>
       </header>
 
+      {!state.config.apiKey && !bannerDismissed && (
+        <div className="key-banner" role="note">
+          <p>
+            <strong>Want real model answers?</strong> Add a free Groq key —
+            copy it in Groq console, then paste it here. Takes 20 seconds,
+            stays in your browser.
+          </p>
+          <div className="key-banner-actions">
+            <button className="btn btn-primary btn-small" onClick={() => openSettings('groq')}>
+              Add Groq key
+            </button>
+            <button
+              className="btn btn-ghost btn-small"
+              onClick={() => setBannerDismissed(true)}
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+      )}
+
       {showSettings && (
         <SettingsModal
           config={state.config}
+          initialPreset={settingsPreset}
           onClose={() => setShowSettings(false)}
           onSave={(config) => {
             stateRef.current.config = config;
@@ -271,11 +300,14 @@ function App() {
   );
 }
 
-function SettingsModal({ config, onClose, onSave }) {
-  const [presetId, setPresetId] = useState(config.preset || 'local');
-  const [model, setModel] = useState(config.model || '');
-  const [baseUrl, setBaseUrl] = useState(config.baseUrl || '');
+function SettingsModal({ config, initialPreset, onClose, onSave }) {
+  const startPreset = initialPreset || config.preset || 'local';
+  const startDef = PRESETS.find((p) => p.id === startPreset) || PRESETS[0];
+  const [presetId, setPresetId] = useState(startPreset);
+  const [model, setModel] = useState(config.model || startDef.model || '');
+  const [baseUrl, setBaseUrl] = useState(config.baseUrl || startDef.baseUrl || '');
   const [apiKey, setApiKey] = useState(config.apiKey || '');
+  const [pasteNote, setPasteNote] = useState('');
 
   const preset = PRESETS.find((p) => p.id === presetId) || PRESETS[0];
 
@@ -358,14 +390,37 @@ function SettingsModal({ config, onClose, onSave }) {
               </label>
               <label>
                 API key
-                <input
-                  type="password"
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  placeholder={preset.keyPlaceholder}
-                  autoComplete="off"
-                />
+                <span className="key-field-row">
+                  <input
+                    type="password"
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                    placeholder={preset.keyPlaceholder}
+                    autoComplete="off"
+                    autoFocus={!config.apiKey}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-small"
+                    onClick={async () => {
+                      try {
+                        const text = await navigator.clipboard.readText();
+                        if (text && text.trim()) {
+                          setApiKey(text.trim());
+                          setPasteNote('Pasted from clipboard. Hit Save.');
+                        } else {
+                          setPasteNote('Clipboard looks empty — copy the key first.');
+                        }
+                      } catch {
+                        setPasteNote('Browser blocked clipboard access — paste manually.');
+                      }
+                    }}
+                  >
+                    Paste
+                  </button>
+                </span>
               </label>
+              {pasteNote && <p className="settings-desc">{pasteNote}</p>}
               <p className="settings-desc">
                 The key stays in this browser's local storage and is sent only
                 to the provider you picked.

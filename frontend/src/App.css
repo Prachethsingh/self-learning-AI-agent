@@ -742,6 +742,44 @@ a {
   margin-top: 6px;
 }
 
+/* ---------- key banner ---------- */
+
+.key-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: var(--terra-soft);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 16px 20px;
+  margin-bottom: 22px;
+}
+
+.key-banner p {
+  margin: 0;
+  max-width: 58ch;
+}
+
+.key-banner-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.key-field-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.key-field-row input {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ---------- footer ---------- */
 
 .footer {
