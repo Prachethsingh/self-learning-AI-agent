@@ -285,16 +285,57 @@ function App() {
       </main>
 
       <footer className="footer">
-        <p>
-          This page runs the whole loop in your browser — memory lives in
-          local storage on this device, nothing is sent anywhere unless you add
-          a model key. The server version (FastAPI + PostgreSQL + Redis +
-          Qdrant) is in the{' '}
-          <a href="https://github.com/Prachethsingh/self-learning-AI-agent" target="_blank" rel="noreferrer">
-            GitHub repo
-          </a>
-          .
-        </p>
+        <div className="footer-grid">
+          <div>
+            <p className="footer-brand">Self-Learning Agent</p>
+            <p>
+              Plans, does the work, scores itself, and remembers what worked —
+              so the next task starts a little smarter than the last.
+            </p>
+          </div>
+          <div>
+            <h3>Links</h3>
+            <ul className="footer-links">
+              <li>
+                <a
+                  href="https://github.com/Prachethsingh/self-learning-AI-agent"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub repo
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/Prachethsingh/self-learning-AI-agent/tree/main/api"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Python backend (FastAPI)
+                </a>
+              </li>
+              <li>
+                <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">
+                  Get a free Groq key
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>How this page works</h3>
+            <p>
+              The whole loop runs in your browser. Memory and your API key
+              stay in local storage on this device — nothing is sent anywhere
+              unless you add a model key, and then only to that provider. The
+              server version (FastAPI, PostgreSQL, Redis, Qdrant) lives in the
+              repo and runs with Docker.
+            </p>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>Built by Pracheth Singh</span>
+          <span>Planner · Executor · Evaluator · Learner</span>
+        </div>
       </footer>
     </div>
   );
