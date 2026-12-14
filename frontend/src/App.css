@@ -217,7 +217,7 @@ a {
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  padding: 22px 24px;
+  padding: 18px 20px;
 }
 
 .card-head {
@@ -257,8 +257,8 @@ a {
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  align-items: stretch;
+  gap: 20px;
+  align-items: start;
 }
 
 @media (min-width: 1600px) {
@@ -276,7 +276,6 @@ a {
 .grid > .card {
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 
 ::selection {
@@ -462,9 +461,9 @@ a {
 
 .parts-list li {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: flex-start;
-  padding: 9px 0;
+  padding: 6px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -585,10 +584,10 @@ a {
 }
 
 .note-list li {
-  padding: 10px 0 10px 16px;
+  padding: 7px 0 7px 14px;
   border-left: 3px solid var(--sage-soft);
-  margin-bottom: 6px;
-  font-size: 0.94rem;
+  margin-bottom: 4px;
+  font-size: 0.93rem;
 }
 
 .note-tags {
