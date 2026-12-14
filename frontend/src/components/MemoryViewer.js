@@ -1,87 +1,55 @@
 import React from 'react';
 
 const MemoryViewer = ({ memoryStats }) => {
-  if (!memoryStats) {
-    return (
-      <div className="card">
-        <h2>
-          <span>Memory Subsystems</span>
-          <span className="icon">💾</span>
-        </h2>
-        <div className="no-tasks-state">Loading memory architecture...</div>
-      </div>
-    );
-  }
-
-  const shortTerm = memoryStats.short_term_memory || {};
-  const longTerm = memoryStats.long_term_memory || {};
-  const vector = memoryStats.vector_memory || {};
+  const session = memoryStats?.short_term_memory?.entries ?? 0;
+  const notes = memoryStats?.long_term_memory?.entries ?? 0;
+  const recent = memoryStats?.long_term_memory?.recent || [];
+  const experiences = memoryStats?.vector_memory?.entries ?? 0;
 
   return (
-    <div className="card">
-      <h2>
-        <span>Memory Subsystems</span>
-        <span className="icon">🧠</span>
-      </h2>
+    <section className="card" aria-label="What it remembers">
+      <div className="card-head">
+        <h2>What it remembers</h2>
+      </div>
 
-      <div className="memory-sections-grid">
-        {/* Short-Term Memory Tier */}
-        <div className="memory-tier-card">
-          <div className="tier-title">
-            <span>💾 Short-Term Working Buffer</span>
-            <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>RAM Cache</span>
-          </div>
-          <div className="tier-stat-row">
-            <div className="tier-stat-item">
-              <div className="num">{shortTerm.active_items || 0}</div>
-              <div className="label">Active Context Items</div>
-            </div>
-            <div className="tier-stat-item">
-              <div className="num">{shortTerm.total_items || 0}</div>
-              <div className="label">Cumulative Buffer Items</div>
-            </div>
-          </div>
+      <div className="tier-row">
+        <div className="tier">
+          <span className="tier-count">{session}</span>
+          <span className="tier-name">session log</span>
+          <span className="tier-desc">this visit, in order</span>
         </div>
-
-        {/* Long-Term Memory Tier */}
-        <div className="memory-tier-card">
-          <div className="tier-title">
-            <span>🗄️ Long-Term Relational Store</span>
-            <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>SQLite / Postgres</span>
-          </div>
-          <div className="tier-stat-row">
-            <div className="tier-stat-item">
-              <div className="num">{longTerm.total_items || 0}</div>
-              <div className="label">Persisted Records</div>
-            </div>
-            <div className="tier-stat-item">
-              <div className="num">{Object.keys(longTerm.categories || {}).length}</div>
-              <div className="label">Memory Categories</div>
-            </div>
-          </div>
+        <div className="tier">
+          <span className="tier-count">{notes}</span>
+          <span className="tier-name">long-term notes</span>
+          <span className="tier-desc">facts worth keeping</span>
         </div>
-
-        {/* Vector Memory Tier */}
-        <div className="memory-tier-card">
-          <div className="tier-title">
-            <span>🔮 Vector Semantic Space</span>
-            <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>all-MiniLM-L6-v2</span>
-          </div>
-          <div className="tier-stat-row">
-            <div className="tier-stat-item">
-              <div className="num">{vector.total_points || 0}</div>
-              <div className="label">Indexed Embeddings</div>
-            </div>
-            <div className="tier-stat-item">
-              <div className="num" style={{ color: '#10b981', fontSize: '1.1rem', textTransform: 'capitalize' }}>
-                {vector.status || 'Active'}
-              </div>
-              <div className="label">Qdrant Engine</div>
-            </div>
-          </div>
+        <div className="tier">
+          <span className="tier-count">{experiences}</span>
+          <span className="tier-name">past tasks</span>
+          <span className="tier-desc">with scores attached</span>
         </div>
       </div>
-    </div>
+
+      {recent.length > 0 ? (
+        <>
+          <h3 className="subhead">Latest notes</h3>
+          <ul className="note-list">
+            {recent.map((note) => (
+              <li key={note.id}>
+                <span>{note.text}</span>
+                {note.tags?.length > 0 && (
+                  <span className="note-tags">{note.tags.join(' · ')}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="empty-note">
+          No notes yet. Try: “remember that the demo runs in the browser”.
+        </p>
+      )}
+    </section>
   );
 };
 

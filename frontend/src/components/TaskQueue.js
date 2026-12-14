@@ -1,172 +1,68 @@
 import React, { useState } from 'react';
 
-const TaskQueue = ({ tasks, onAddTask }) => {
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState(2);
-  const [estimatedTime, setEstimatedTime] = useState(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const STATUS_LABEL = {
+  pending: 'waiting',
+  running: 'working on it',
+  completed: 'done',
+  failed: 'did not land',
+};
 
-  const pendingTasks = (tasks || []).filter(task => task.status === 'pending');
-  const completedTasks = (tasks || []).filter(task => task.status === 'completed');
+const TaskQueue = ({ tasks, onAddTask, onRunQueue, queueRunning }) => {
+  const [draft, setDraft] = useState('');
+  const pending = tasks.filter((t) => t.status === 'pending').length;
 
-  const handleSubmit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    if (!description.trim()) return;
-    setIsSubmitting(true);
-    try {
-      if (onAddTask) {
-        await onAddTask({
-          description: description.trim(),
-          priority: Number(priority),
-          estimated_time: Number(estimatedTime)
-        });
-      }
-      setDescription('');
-      setShowAddForm(false);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsSubmitting(false);
-    }
+    if (!draft.trim()) return;
+    onAddTask(draft.trim());
+    setDraft('');
   };
 
   return (
-    <div className="card">
-      <h2>
-        <span>Task Queue & Pipeline</span>
-        <button
-          className="btn-header-action"
-          style={{ fontSize: '0.78rem', padding: '4px 10px' }}
-          onClick={() => setShowAddForm(!showAddForm)}
-        >
-          {showAddForm ? '✕ Cancel' : '+ Enqueue Task'}
+    <section className="card" aria-label="Task queue">
+      <div className="card-head">
+        <h2>Task queue</h2>
+        {pending > 0 && (
+          <button className="btn btn-small" onClick={onRunQueue} disabled={queueRunning}>
+            {queueRunning ? 'Running…' : `Run ${pending} waiting`}
+          </button>
+        )}
+      </div>
+
+      <form className="queue-form" onSubmit={submit}>
+        <input
+          type="text"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Queue a task, e.g. remember my exam is on Friday"
+          aria-label="New queued task"
+        />
+        <button type="submit" className="btn btn-small btn-ghost" disabled={!draft.trim()}>
+          Add
         </button>
-      </h2>
+      </form>
 
-      {showAddForm && (
-        <form onSubmit={handleSubmit} style={{ marginBottom: '18px', background: 'rgba(255,255,255,0.03)', padding: '14px', borderRadius: '12px', border: '1px solid var(--border-accent)' }}>
-          <div style={{ marginBottom: '10px' }}>
-            <input
-              type="text"
-              placeholder="Task description (e.g. 'Optimize memory indexing')..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 14px',
-                background: 'var(--bg-input)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '8px',
-                color: '#fff',
-                fontSize: '0.9rem'
-              }}
-              required
-            />
-          </div>
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Priority:
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                style={{ marginLeft: '6px', background: 'var(--bg-input)', color: '#fff', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '4px 8px' }}
-              >
-                <option value={1}>1 (High)</option>
-                <option value={2}>2 (Medium)</option>
-                <option value={3}>3 (Low)</option>
-              </select>
-            </label>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Est. Hours:
-              <input
-                type="number"
-                min="0.5"
-                step="0.5"
-                value={estimatedTime}
-                onChange={(e) => setEstimatedTime(e.target.value)}
-                style={{ marginLeft: '6px', width: '60px', background: 'var(--bg-input)', color: '#fff', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '4px 8px' }}
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="btn-header-action"
-              style={{ marginLeft: 'auto', background: 'var(--accent-purple)', borderColor: 'transparent', color: '#fff' }}
-            >
-              {isSubmitting ? 'Adding...' : 'Add to Queue'}
-            </button>
-          </div>
-        </form>
+      {tasks.length === 0 ? (
+        <p className="empty-note">
+          Nothing queued. Add a few tasks here and run them in one go — each one
+          gets scored and remembered, same as running them by hand.
+        </p>
+      ) : (
+        <ul className="task-list">
+          {tasks.slice(0, 8).map((task) => (
+            <li key={task.id}>
+              <span className={`stamp stamp-${task.status}`}>
+                {STATUS_LABEL[task.status] || task.status}
+              </span>
+              <span className="task-text">{task.text}</span>
+              {typeof task.score === 'number' && (
+                <span className="task-score">{Math.round(task.score * 100)}/100</span>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
-
-      <div className="task-stats-banner">
-        <div className="task-stat-card">
-          <div className="lbl">Pending Pipeline</div>
-          <div className="val" style={{ color: '#f59e0b' }}>{pendingTasks.length}</div>
-        </div>
-        <div className="task-stat-card">
-          <div className="lbl">Resolved Tasks</div>
-          <div className="val" style={{ color: '#10b981' }}>{completedTasks.length}</div>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {pendingTasks.length > 0 && (
-          <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginBottom: '8px' }}>
-              Pending Execution
-            </div>
-            <ul className="task-list">
-              {pendingTasks.map(task => (
-                <li key={task.id} className="task-item pending">
-                  <div className="task-content">
-                    <h4>{task.description}</h4>
-                    <div className="task-meta">
-                      <span>Priority: P{task.priority || 1}</span>
-                      <span>•</span>
-                      <span>Est: {task.estimated_time || 1}h</span>
-                    </div>
-                  </div>
-                  <span className="status-tag ok" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', borderColor: 'rgba(245, 158, 11, 0.3)' }}>
-                    queued
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {completedTasks.length > 0 && (
-          <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginBottom: '8px' }}>
-              Recently Finished
-            </div>
-            <ul className="task-list">
-              {completedTasks.slice(-4).map(task => (
-                <li key={task.id} className="task-item completed">
-                  <div className="task-content">
-                    <h4>{task.description}</h4>
-                    <div className="task-meta">
-                      <span>Completed: {task.completed_at ? new Date(task.completed_at).toLocaleTimeString() : 'Recently'}</span>
-                    </div>
-                  </div>
-                  <span className="status-tag ok">done</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {pendingTasks.length === 0 && completedTasks.length === 0 && (
-          <div className="no-tasks-state">
-            <div style={{ fontSize: '1.8rem', marginBottom: '8px' }}>📭</div>
-            <div>No active tasks in queue.</div>
-            <div style={{ fontSize: '0.8rem', marginTop: '4px', opacity: 0.7 }}>Click "+ Enqueue Task" or execute a prompt above.</div>
-          </div>
-        )}
-      </div>
-    </div>
+    </section>
   );
 };
 
